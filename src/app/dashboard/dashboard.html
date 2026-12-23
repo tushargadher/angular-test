@@ -1,0 +1,77 @@
+
+    <div class="todo-container">
+      <h2>My Tasks ({{ todoService.total() }} total)</h2>
+
+      <div class="add-form">
+        <input
+          #newTodoInput
+          type="text"
+          placeholder="Add a new task..."
+          (keyup.enter)="onAdd(newTodoInput)"
+        />
+        <button (click)="onAdd(newTodoInput)">Add</button>
+      </div>
+
+      <ul class="todo-list">
+        @for (item of todoService.todos(); track item.id) {
+          <li class="todo-item" [class.completed]="item.completed">
+            @if (editingId() === item.id) {
+              <input
+                #editInput
+                class="edit-input"
+                type="text"
+                [value]="item.todo"
+                (keyup.enter)="saveEdit(item.id, editInput.value)"
+                (keyup.escape)="cancelEdit()"
+              />
+              <div class="actions">
+                <button class="btn-save" (click)="saveEdit(item.id, editInput.value)">
+                  Save
+                </button>
+                <button class="btn-cancel" (click)="cancelEdit()">Cancel</button>
+              </div>
+            } @else {
+              <label class="todo-label">
+                <input
+                  type="checkbox"
+                  [checked]="item.completed"
+                  (change)="todoService.toggleTodo(item.id)"
+                />
+                <span class="todo-text">{{ item.todo }}</span>
+              </label>
+
+              <div class="actions">
+                <button class="btn-edit" (click)="startEdit(item)">Edit</button>
+                <button class="btn-delete" (click)="todoService.deleteTodo(item.id)">
+                  Delete
+                </button>
+              </div>
+            }
+          </li>
+        } @empty {
+          <li class="empty-state">Loading tasks...</li>
+        }
+      </ul>
+
+      @if (todoService.totalPages() > 1) {
+        <div class="pagination">
+          <button
+            (click)="todoService.prevPage()"
+            [disabled]="todoService.currentPage() === 1"
+          >
+            Previous
+          </button>
+
+          <span>
+            Page {{ todoService.currentPage() }} of {{ todoService.totalPages() }}
+          </span>
+
+          <button
+            (click)="todoService.nextPage()"
+            [disabled]="todoService.currentPage() === todoService.totalPages()"
+          >
+            Next
+          </button>
+        </div>
+      }
+    </div>
